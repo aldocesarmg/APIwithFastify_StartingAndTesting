@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model decks {
+  deckid       Int          @id @default(autoincrement())
+  title        String?      @db.VarChar(50)
+  ownerid      Int?
+  parentdeckid Int?
+  users        users?       @relation(fields: [ownerid], references: [userid], onDelete: NoAction, onUpdate: NoAction)
+  decks        decks?       @relation("decksTodecks", fields: [parentdeckid], references: [deckid], onDelete: NoAction, onUpdate: NoAction)
+  other_decks  decks[]      @relation("decksTodecks")
+  flashcards   flashcards[]
+}
+
+model flashcards {
+  fcid                     Int       @id @default(autoincrement())
+  question                 String    @db.VarChar(255)
+  answer                   String    @db.VarChar(255)
+  difficulty               String?   @db.VarChar(20)
+  deckid                   Int?
+  tags                     String?   @db.VarChar(100)
+  ownerid                  Int?
+  creationdatetime         DateTime? @default(now()) @db.Timestamptz(6)
+  lastmodificationdatetime DateTime? @default(now()) @db.Timestamptz(6)
+  decks                    decks?    @relation(fields: [deckid], references: [deckid], onDelete: NoAction, onUpdate: NoAction)
+  users                    users?    @relation(fields: [ownerid], references: [userid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model plans {
+  planid        Int             @id @default(autoincrement())
+  name          String?         @db.VarChar(25)
+  description   String?         @db.VarChar(255)
+  ismostpopular Boolean?
+  monthlycost   Decimal?        @db.Decimal(3, 2)
+  yearlycost    Decimal?        @db.Decimal(3, 2)
+  plansbenefits plansbenefits[]
+  users         users[]
+}
+
+model plansbenefits {
+  pbid        Int      @id @default(autoincrement())
+  planid      Int?
+  description String?  @db.VarChar(100)
+  isincluded  Boolean?
+  plans       plans?   @relation(fields: [planid], references: [planid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model users {
+  userid        Int          @id @default(autoincrement())
+  username      String       @db.VarChar(25)
+  fullname      String       @db.VarChar(50)
+  email         String       @db.VarChar(50)
+  website       String?      @db.VarChar(50)
+  biography     String?      @db.VarChar(255)
+  location      String?      @db.VarChar(50)
+  membersince   DateTime?    @default(now()) @db.Timestamptz(6)
+  currentplanid Int?
+  decks         decks[]
+  flashcards    flashcards[]
+  plans         plans?       @relation(fields: [currentplanid], references: [planid], onDelete: NoAction, onUpdate: NoAction)
+}
